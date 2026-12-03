@@ -13,6 +13,7 @@ import us.poliscore.service.OpenAIService.Usage;
 @Getter
 @AllArgsConstructor
 public enum OpenAIModel {
+	GPT62sol("gpt-6.2-sol", 1_050_000, 128_000, false, true, true, new RateLimit(40_000_000, 15_000), 2.0, 10),
 	GPT61sol("gpt-6.1-sol", 1_050_000, 128_000, false, true, true, new RateLimit(40_000_000, 15_000), 2.0, 10),
 	GPT6astra("gpt-6-astra", 1_050_000, 128_000, false, true, true, new RateLimit(40_000_000, 15_000), 10.0, 50),
 	GPT6sol("gpt-6-sol", 1_050_000, 128_000, false, true, true, new RateLimit(40_000_000, 15_000), 2.0, 10),
@@ -37,7 +38,7 @@ public enum OpenAIModel {
 
 	public static final OpenAIModel DEFAULT_FREE_MODEL = GPT6luna;
 
-	public static final OpenAIModel DEFAULT_SUBSCRIBER_MODEL = GPT61sol;
+	public static final OpenAIModel DEFAULT_SUBSCRIBER_MODEL = GPT62sol;
 
 	public static final OpenAIModel DEFAULT_MODEL = DEFAULT_FREE_MODEL;
 
