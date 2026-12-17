@@ -16,6 +16,8 @@ public enum OpenAIModel {
 	GPT62sol("gpt-6.2-sol", 1_050_000, 128_000, false, true, true, new RateLimit(40_000_000, 15_000), 2.0, 10),
 	GPT61sol("gpt-6.1-sol", 1_050_000, 128_000, false, true, true, new RateLimit(40_000_000, 15_000), 2.0, 10),
 	GPT6astra("gpt-6-astra", 1_050_000, 128_000, false, true, true, new RateLimit(40_000_000, 15_000), 10.0, 50),
+	// OpenAI's Grow tier limits and Standard rates for up to 272,000 input tokens.
+	GPT63astra("gpt-6.3-astra", 1_050_000, 128_000, false, true, true, new RateLimit(40_000_000, 15_000), 8.0, 40),
 	GPT6sol("gpt-6-sol", 1_050_000, 128_000, false, true, true, new RateLimit(40_000_000, 15_000), 2.0, 10),
 	GPT6luna("gpt-6-luna", 1_050_000, 128_000, false, true, true, new RateLimit(180_000_000, 30_000), 0.1, 0.5),
 	GPT56sol("gpt-5.6-sol", 1_050_000, 128_000, false, true, true, new RateLimit(40_000_000, 15_000), 5.0, 30),
