@@ -10,14 +10,6 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
 class DatabaseBuilderExitTest {
-    @Test void unsuccessfulExitIsAnExceptionRatherThanNormalMainReturn() {
-        assertThrows(IllegalStateException.class, () -> DatabaseBuilder.failOnUnsuccessfulExit(1, null));
-        var failure = new RuntimeException("Database transaction rolled back");
-        assertSame(failure, assertThrows(IllegalStateException.class,
-            () -> DatabaseBuilder.failOnUnsuccessfulExit(0, failure)).getCause());
-        assertDoesNotThrow(() -> DatabaseBuilder.failOnUnsuccessfulExit(0, null));
-    }
-
     @Test void closesLauncherAfterSuccessfulBuild() {
         var calls = new java.util.ArrayList<String>();
         DatabaseBuilder.runWithShutdown(() -> calls.add("build"), () -> calls.add("shutdown"));
@@ -34,8 +26,11 @@ class DatabaseBuilderExitTest {
     }
 
     @ParameterizedTest
-    @CsvSource({"exception,1", "fatal,1", "success,0", "invalid-arguments,2"})
-    void commandOutcomeReachesTheProcessExitCode(String outcome,int expected,@TempDir Path directory) throws Exception {
+    @CsvSource({
+        "exception,1", "fatal,1", "success,0", "invalid-arguments,2",
+        "startup-exception,1", "startup-exit-code,2", "startup-success,0"
+    })
+    void buildOutcomeReachesTheProcessExitCode(String outcome,int expected,@TempDir Path directory) throws Exception {
         var output=directory.resolve("output.txt");
         var process=new ProcessBuilder(Path.of(System.getProperty("java.home"),"bin","java").toString(),
             "-cp",System.getProperty("java.class.path"),ExitProbe.class.getName(),outcome)
@@ -45,6 +40,9 @@ class DatabaseBuilderExitTest {
             String log=Files.readString(output);
             assertEquals(expected,process.exitValue(),log);
             assertEquals(expected==0,log.contains("BUILDER_RETURNED_SUCCESSFULLY"),log);
+            if (outcome.equals("startup-exception")) {
+                assertTrue(log.contains("Synthetic startup failure"), log);
+            }
         } finally {
             if(process.isAlive())process.destroyForcibly();
         }
@@ -58,8 +56,17 @@ class DatabaseBuilderExitTest {
         }
         @lombok.SneakyThrows
         public static void main(String[] args) {
-            var builder=new ExitProbe();builder.outcome=args[0];
-            builder.run(args[0].equals("invalid-arguments")?new String[]{"--invalid-option"}:new String[0]);
+            switch (args[0]) {
+                case "startup-exception" -> DatabaseBuilder.failOnUnsuccessfulExit(0,
+                    new IllegalStateException("Synthetic startup failure"));
+                case "startup-exit-code" -> DatabaseBuilder.failOnUnsuccessfulExit(2, null);
+                case "startup-success" -> DatabaseBuilder.failOnUnsuccessfulExit(0, null);
+                default -> {
+                    var builder = new ExitProbe();
+                    builder.outcome = args[0];
+                    builder.run(args[0].equals("invalid-arguments") ? new String[]{"--invalid-option"} : new String[0]);
+                }
+            }
             System.out.println("BUILDER_RETURNED_SUCCESSFULLY");
         }
     }

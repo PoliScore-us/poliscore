@@ -378,9 +378,14 @@ public class DatabaseBuilder implements QuarkusApplication, Callable<Integer>
 	}
 	
 	public static void failOnUnsuccessfulExit(int code, Throwable failure) {
-		if (code != 0 || failure != null) {
-			throw new IllegalStateException("DatabaseBuilder failed with exit code " + code, failure);
-		}
+		if (code == 0 && failure == null) return;
+
+		int exitCode = code == 0 ? 1 : code;
+		System.err.println("DatabaseBuilder failed with exit code " + exitCode);
+		if (failure != null) failure.printStackTrace(System.err);
+		// The Quarkus development launcher can catch exceptions on its worker thread
+		// and let Maven return success. A failed batch build must fail the process.
+		System.exit(exitCode);
 	}
 
 	public static void runApplication(Runnable application) {

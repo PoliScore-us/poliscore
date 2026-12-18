@@ -52,7 +52,7 @@ public class BillPrompt {
 			- OTHER (specify)
 			
 			2. Affected Parties:
-			Provide 1-3 sentences describing exactly who the affected party(s) will be and how you determined it. End this section with one of the following machine-readble identifiers
+			Provide 1-3 sentences describing exactly who the affected party(s) will be and how you determined it. This should include both direct and indirect effects of the bill, should they exist. End this section with one of the following machine-readble identifiers
 			- VERY_NARROW (<0.1% of population)
 			- NARROW (0.1%–1%)
 			- MODERATE (1%–10%)
@@ -66,8 +66,8 @@ public class BillPrompt {
 			- MIXED
 			- UNCLEAR
 			
-			4. Effect Magnitude (per affected person):
-			Provide 1-3 sentences describing the magnitude per affected person, and how you determined it. End this section with one of the following machine-readble identifiers
+			4. Effect Magnitude:
+			Provide 1-3 sentences describing the magnitude of the predicted effects on affected populations relative to the stated baseline, and how you determined it. End this section with one of the following machine-readble identifiers
 			- NEGLIGIBLE
 			- MINOR
 			- MODERATE
